@@ -60,13 +60,16 @@ const reels = examples.map((example, index) => {
   const button = document.createElement("button");
   button.className = "reel";
   button.disabled = true;
-  button.setAttribute("aria-label", "Inspect " + example.title + " rollout and goal");
+  button.setAttribute("aria-label", "Inspect " + example.title + " rollout, goal and trajectory");
+  button.setAttribute("aria-haspopup", "dialog");
   button.type = "button";
-  button.innerHTML = '<canvas width="224" height="224" aria-hidden="true"></canvas>' +
-    '<span><b></b><small></small><svg aria-hidden="true"><use href="#expand"/></svg></span>';
+  button.innerHTML = '<span class="reel-title"><b></b><small></small></span>' +
+    '<canvas width="224" height="224" aria-hidden="true"></canvas>' +
+    '<span class="shell reel-shell" aria-hidden="true"><svg viewBox="0 0 556 450"></svg></span>';
   button.querySelector("b").textContent = example.title;
   button.onclick = () => inspect(index);
   film.appendChild(button);
+  const move = shell.attachRollout(button.querySelector(".reel-shell"), example);
   const image = new Image();
   image.onload = () => {
     button.disabled = false;
@@ -81,7 +84,7 @@ const reels = examples.map((example, index) => {
     if (loaded === examples.length) schedule();
   };
   image.src = "assets/rollouts/" + example.id + ".webp";
-  return { canvas: button.querySelector("canvas"), label: button.querySelector("small"), image };
+  return { canvas: button.querySelector("canvas"), label: button.querySelector("small"), image, move };
 });
 
 function progress(controls, step, limit, text) {
@@ -99,6 +102,7 @@ function display() {
       const entry = examples[i];
       const step = frameAt(entry, state.tick);
       paint(reel.canvas, reel.image, state.goal ? entry.endStep + 1 : step);
+      reel.move(state.goal ? null : step);
       reel.label.textContent = state.goal ? "Goal" : step + " / " + entry.endStep;
     });
     progress(allControls, state.tick, endTick, state.goal ? "Goal" : Math.round(state.tick / endTick * 100) + "%");

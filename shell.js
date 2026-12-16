@@ -26,7 +26,8 @@ function projectTrace(trace) {
 function mountShell(svg, trace, example) {
   const ns = "http://www.w3.org/2000/svg";
   const id = svg.parentElement.id;
-  const mini = id === "case-shell";
+  const overview = svg.parentElement.classList.contains("reel-shell");
+  const mini = overview || id === "case-shell";
   function tag(name, attrs = {}, parent = svg) {
     const el = document.createElementNS(ns, name);
     for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -96,8 +97,21 @@ function mountShell(svg, trace, example) {
       "C285 223 311 215 319 183 S310 137 320 110 C333 77 295 72 "+goal;
     svg.setAttribute("aria-label","Illustrative search over measured goal angles from the four validation sets. LeShell expands candidates from the equator toward the goal at the north pole.");
   }
-  path(line,"#ffffffed",mini?11:9);
-  path(line,ink,mini?5.5:4.6);
+  path(line,"#ffffffed",overview ? 13 : mini ? 11 : 9);
+  // In the overview, keep the future observations faint and ink only the
+  // recorded prefix. Use the same projected vertices as the moving marker.
+  let traveled;
+  const lengths=[0];
+  if (overview) {
+    for (let i=1; i<points.length; i++) {
+      const [x,y]=points[i], [px,py]=points[i-1];
+      lengths.push(lengths[i-1] + Math.hypot(x-px,y-py));
+    }
+    path(line,ink,7,{opacity:.38});
+    traveled=path(line,ink,8.8);
+  } else {
+    path(line,ink,mini?5.5:4.6);
+  }
   for (const [i,p] of marks.entries()) {
     const color = p[1]<153?"#008d95":p[1]<210?"#0879ce":"#1550d6";
     if (trace && i===marks.length-1) dot(p,5.1,color,"white",2.1);
@@ -114,7 +128,8 @@ function mountShell(svg, trace, example) {
   }
   dot(start,16,"#234bbc1e");
   dot(start,8.3,"#101e49","white",3);
-  const starScale = trace ? .82 : 1;
+  const goalRing = overview ? dot(goal,24,"#ffb9383d","#ed990c",3) : null;
+  const starScale = overview ? 1.06 : trace ? .82 : 1;
   dot(goal,18*starScale,"#fff5dbc9");
   const rays = Array.from({length:10},(_,i)=>{
     const a=(i*36-90)*rad, r=(i%2 ? 6.8 : 15.5)*starScale;
@@ -123,13 +138,32 @@ function mountShell(svg, trace, example) {
   path("M"+rays.join("L")+"Z","white",3.6,{fill:"#f49a16"});
   if (!trace) return null;
   const cursor = tag("g", {class:"shell-position"});
-  for (const [r,fill,stroke,width] of [[17,"#0a3baa2b","none",0],[9,"#111f43","#fff",3],[3.4,"#fff","none",0]]) {
+  const rings = overview
+    ? [[27,"#154dda36","none",0],[16,"#092670","#fff",5],[6,"#fff","none",0]]
+    : [[17,"#0a3baa2b","none",0],[9,"#111f43","#fff",3],[3.4,"#fff","none",0]];
+  for (const [r,fill,stroke,width] of rings) {
     tag("circle",{r,fill,stroke,"stroke-width":width},cursor);
   }
+  let previous;
   return step=>{
+    if (step===previous) return;
+    previous=step;
+    if (overview) {
+      // The goal frame is separate from the last rollout observation.
+      goalRing.style.display=step===null ? "" : "none";
+      cursor.style.display=traveled.style.display=step===null ? "none" : "";
+      if (step===null) return;
+      traveled.setAttribute("stroke-dasharray",lengths[step]+" "+(lengths.at(-1)+1));
+    }
     const p=points[step];
-    const close=Math.hypot(p[0]-gx,p[1]-gy)<23;
-    cursor.setAttribute("transform","translate("+p+") scale("+(close ? .65 : 1)+")");
+    const gap=Math.hypot(p[0]-gx,p[1]-gy);
+    let scale=gap<23 ? .65 : 1;
+    if (overview) {
+      const overlap=gap<18;
+      cursor.classList.toggle("near-goal", overlap);
+      scale=overlap ? 1 : Math.min(1, gap/40);
+    }
+    cursor.setAttribute("transform","translate("+p+") scale("+scale+")");
   };
 }
 
@@ -155,6 +189,16 @@ function createShellView(examples, traces, open, refresh) {
     preload.fetchPriority="low";
     preload.src=cloud.src;
     cloud.image=preload;
+  }
+  function attachRollout(container, record) {
+    container.id="rollout-"+record.id;
+    const image=clouds[record.id].image;
+    image.alt="";
+    image.width=1668;
+    image.height=1350;
+    image.draggable=false;
+    container.prepend(image);
+    return mountShell(container.querySelector("svg"), traces[record.id], record);
   }
   const angle=document.querySelector("#angle-now");
   const distance=document.querySelector("#distance-now");
@@ -222,5 +266,5 @@ function createShellView(examples, traces, open, refresh) {
       distance.textContent="ℓ₂ "+trace.distance[step].toFixed(2);
     } else status.textContent="Step "+step+" · "+degrees;
   }
-  return {select,paint,visible:()=>selected!==-1 && onScreen};
+  return {select,paint,attachRollout,visible:()=>selected!==-1 && onScreen};
 }
