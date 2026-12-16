@@ -220,30 +220,64 @@ new IntersectionObserver(([entry]) => {
 display();
 setPlaying(state.playing);
 
-// The latency column always measures the standard 25-step offset.
+// The time column is fixed at the 25-step goal offset, as in Table 1.
+const taskNames = ["TwoRoom", "Push-T", "Reacher", "Cube", "Average"];
+function methodRow(planner) {
+  const tr = document.createElement("tr");
+  tr.classList.toggle("ours", planner.method === "LeShell");
+  const name = document.createElement("th");
+  name.scope = "row";
+  name.textContent = planner.method;
+  tr.appendChild(name);
+  return tr;
+}
+
 function results(offset) {
   for (const button of $$("#offsets button")) {
     button.setAttribute("aria-pressed", String(button.dataset.offset === offset));
   }
+  const score = row => row.success[offset][taskNames.length - 1][0];
+  const ours = score(planners.find(row => row.method === "LeShell"));
+  const runner = planners.filter(row => row.method !== "LeShell").sort((a,b) => score(b) - score(a))[0];
+  $("#result-lead").textContent = "LeShell plans 25 actions at a time with 116 predictor calls. At the " +
+    offset + "-step offset, its " + ours.toFixed(1) + "% average exceeds " + runner.method + " by " +
+    (ours-score(runner)).toFixed(1) + " percentage points.";
+  const best = taskNames.map((_, j) => Math.max(...planners.map(row => row.success[offset][j][0])));
   $("#numbers").replaceChildren(...planners.map(planner => {
-    const tr = document.createElement("tr");
-    tr.classList.toggle("ours", planner.method === "LeShell");
-    const name = document.createElement("th");
-    name.scope = "row";
-    name.textContent = planner.method;
-    tr.appendChild(name);
-    for (const [mean, deviation] of planner.success[offset]) {
+    const tr = methodRow(planner);
+    for (const [j, [mean, deviation]] of planner.success[offset].entries()) {
       const cell = tr.insertCell();
+      cell.dataset.label = taskNames[j];
+      if (mean === best[j]) cell.classList.add("best");
       const std = document.createElement("small");
       std.textContent = " ± " + deviation.toFixed(1);
       cell.append(mean.toFixed(1), std);
     }
-    tr.insertCell().textContent = planner.latency25.toFixed(1) + " ms";
+    const time = tr.insertCell();
+    time.className = "latency";
+    const ms = planner.latency25;
+    time.textContent = ms.toLocaleString("en-US", {minimumFractionDigits:1, maximumFractionDigits:2}) + " ms";
     return tr;
   }));
-  $("#results-note").textContent = "Mean ± sample standard deviation across five seeds. Each offset includes 1,000 episodes across four tasks. At the " +
-    offset + "-step offset, the execution budget is " + (2 * Number(offset)) + " environment steps.";
+  $("#results-note").textContent = "Mean ± sample standard deviation over five seeds. At the " +
+    offset + "-step offset, each method has 1,000 episodes and a budget of " +
+    (2 * Number(offset)) + " steps per episode. Bold marks the highest success rate in each column.";
 }
+
+$("#efficiency-rows").replaceChildren(...planners.map(planner => {
+  const tr = methodRow(planner);
+  for (const h of [25,50,75]) {
+    for (const metric of ["strict","steps"]) {
+      const cell = tr.insertCell();
+      const values = planners.map(p => p[metric][h]);
+      const opt = metric === "strict" ? Math.max(...values) : Math.min(...values);
+      cell.textContent = planner[metric][h].toFixed(1);
+      cell.dataset.label = metric === "strict" ? "≤" + h + " (%)" : "Steps";
+      if (planner[metric][h] === opt) cell.classList.add("best");
+    }
+  }
+  return tr;
+}));
 $$("#offsets button").forEach(b => { b.onclick = () => results(b.dataset.offset); });
 results("25");
 

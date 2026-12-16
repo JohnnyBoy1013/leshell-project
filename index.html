@@ -12,11 +12,11 @@
   <meta property="og:url" content="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="canonical" href="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css?v=2">
-  <script defer src="records.js"></script>
+  <link rel="stylesheet" href="site.css?v=3">
+  <script defer src="records.js?v=3"></script>
   <script defer src="data/traces.js"></script>
   <script defer src="shell.js?v=2"></script>
-  <script defer src="site.js"></script>
+  <script defer src="site.js?v=3"></script>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -115,7 +115,7 @@
       <div class="wrap">
         <p class="kicker">Results</p>
         <h2>One search budget across three goal offsets</h2>
-        <p class="lead">LeShell uses 116 predictor calls per decision and plans 25 controls at a time. We evaluate the same models at all three offsets without further training.</p>
+        <p class="lead" id="result-lead">LeShell plans 25 actions at a time with 116 predictor calls. All three offsets use the same weights.</p>
         <div class="table-head"><h3>Closed-loop success <span>(%)</span></h3>
           <div id="offsets" class="segmented" role="group" aria-label="Goal offset">
             <button type="button" data-offset="25" aria-pressed="true">25 steps</button>
@@ -123,16 +123,27 @@
             <button type="button" data-offset="75" aria-pressed="false">75 steps</button>
           </div>
         </div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Selected planners using frozen LeWM">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1. Closed-loop success and decision time">
           <table>
             <caption class="sr-only">Success by task and mean decision time at the standard offset</caption>
-            <thead><tr><th scope="col">Planner</th><th scope="col">TwoRoom</th><th scope="col">Push-T</th><th scope="col">Reacher</th><th scope="col">OGBench-Cube</th><th scope="col">Average</th><th scope="col">Time<sup>†</sup></th></tr></thead>
+            <thead><tr><th scope="col">Method</th><th scope="col">TwoRoom</th><th scope="col">Push-T</th><th scope="col">Reacher</th><th scope="col">OGBench-Cube</th><th scope="col">Average</th><th scope="col">Time<sup>†</sup></th></tr></thead>
             <tbody id="numbers"></tbody>
           </table>
         </div>
         <p class="note" id="results-note" aria-live="polite"></p>
-        <p class="note">† Mean planning time at the 25-step offset on one RTX 4090. LeShell takes 7.0 ms with CUDA Graph replay and 17.1 ms with eager PyTorch.</p>
-        <div class="links"><a href="data/benchmarks.csv" download>Comparison CSV</a><a href="data/success.json" download>LeShell results by seed</a><a href="data/results.md" download>Full results</a></div>
+        <p class="note">† Time is measured per 25-step window at the 25-step offset on one RTX 4090. GC-IDM* predicts five actions at a time, so we report its cumulative time within that window.</p>
+        <details class="efficiency">
+          <summary>Strict-budget success and mean steps</summary>
+          <p class="note">Success counts only episodes that reach the goal within the indicated offset. Mean steps include all episodes, counting failures at the full budget of 50, 100 or 150 steps.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2. Execution efficiency">
+            <table>
+              <caption class="sr-only">Strict-budget success rates and mean executed steps at the three offsets</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">≤25 (%)</th><th scope="col">Steps</th><th scope="col">≤50 (%)</th><th scope="col">Steps</th><th scope="col">≤75 (%)</th><th scope="col">Steps</th></tr></thead>
+              <tbody id="efficiency-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <div class="links"><a href="data/benchmarks.csv" download>Success CSV</a><a href="data/efficiency.csv" download>Efficiency CSV</a><a href="data/success.json" download>LeShell by seed</a><a href="data/comparison.md" download>Both tables</a></div>
       </div>
     </section>
     <section class="wrap section" id="citation">

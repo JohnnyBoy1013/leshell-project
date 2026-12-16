@@ -101,14 +101,15 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 h3 span{font-size:1rem;color:var(--sub);font-weight:500}
 .table-wrap{overflow-x:auto;border-block:1px solid #c8d4e8}
 table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:.954rem;line-height:1.5;font-variant-numeric:tabular-nums}
-th,td{padding:14px 12px;font-weight:500}
+th,td{padding:10px 12px;font-weight:465}
 thead th{color:var(--sub);font-size:.887rem;font-weight:560}
 tr>*:first-child{padding-left:18px;position:sticky;left:0;background:var(--soft);text-align:left}
 tbody th{font-weight:560}
 tbody tr{border-top:1px solid var(--line)}
 td small{color:var(--sub);font-size:.875rem;font-weight:430}
-td:nth-last-child(2){font-weight:680}
-tr.ours td,tr.ours th{background:#e4ecff;color:#133fb6;font-weight:680}
+td.best{font-weight:760}
+tr.ours td,tr.ours th{background:#e4ecff;color:#133fb6}
+tr.ours th,tr.ours td.best{font-weight:750}
 tr.ours small{color:#254ab0}
 tr>*:last-child{padding-right:18px}
 .note{color:var(--sub);font-size:.89375rem;line-height:1.6;letter-spacing:-.005em}
@@ -139,7 +140,7 @@ dialog .note{margin-top:13px}
   .wrap{width:90%}.hero{min-height:454px;grid-template-columns:1.08fr 1fr}
   .affiliation{font-size:.947rem}.button{padding:0 15px}.film{gap:16px}
   .bar{height:74px}.section{padding-block:68px}.columns{gap:4%}
-  th,td{padding:13px 9px}
+  th,td{padding:10px 9px}
 }
 @media(max-width:850px){
   .hero{min-height:405px;padding-block:34px}
@@ -282,4 +283,43 @@ dialog .transport {margin:18px auto 0}
   .shell-strip button {font-size:.75rem}
   .case-shell {max-width:215px}
   #shell-readout {bottom:1.5%}
+}
+
+/* Benchmarks */
+#numbers tr:is(:nth-child(2),:nth-child(6),:nth-child(9),:nth-child(11)),
+#efficiency-rows tr:is(:nth-child(2),:nth-child(6),:nth-child(9),:nth-child(11)){border-top-color:#bfcde1}
+#efficiency-rows td:nth-of-type(odd){border-left:1px solid var(--line)}
+.efficiency{margin-top:22px;border-block:1px solid var(--line)}
+.efficiency summary{cursor:pointer;font-weight:620;padding:15px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.efficiency summary::-webkit-details-marker{display:none}
+.efficiency summary::after{content:"+";color:var(--blue);font-size:1.24rem;font-weight:450}
+.efficiency[open] summary::after{content:"−"}
+.efficiency .table-wrap{margin-top:16px;border-bottom:0}
+@media(max-width:870px){
+  .results .table-wrap{margin-right:0;padding:0;overflow:visible}
+  .results table,.results tbody{display:block;width:100%}
+  .results thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .results tbody tr{display:grid;grid-template-columns:repeat(4,1fr);row-gap:.6rem;padding:12px 8px;align-items:center}
+  .results tr.ours{background:#e4ecff}
+  .results tr>*:first-child,.results td{position:static;background:none;padding:0;text-align:left;font-size:clamp(.77rem,2.67vw,.93rem)}
+  .results tr>*:first-child{grid-column:1/3;grid-row:1;font-size:.92rem}
+  #numbers td:nth-last-child(2){grid-column:3/4;grid-row:1;text-align:right}
+  #numbers .latency{grid-column:4;grid-row:1;text-align:right;font-size:.78rem}
+  #numbers td:not(.latency)::before,#efficiency-rows td::before{content:attr(data-label);display:block;font-size:.71rem;color:var(--sub);font-weight:500}
+  #numbers td:nth-of-type(4){text-align:right}
+  #numbers td:nth-of-type(2),#numbers td:nth-of-type(3){text-align:center}
+  #numbers td:nth-last-child(2)::before{content:"Avg."}
+  #numbers td small{font-size:clamp(.68rem,2.35vw,.82rem)}
+  #efficiency-rows tr{grid-template-columns:repeat(6,1fr)}
+  #efficiency-rows tr>*:first-child{grid-column:1/-1}
+  #efficiency-rows td:nth-of-type(odd){border:none}
+  #efficiency-rows td:nth-of-type(even){text-align:center;color:var(--sub)}
+}
+@media(max-width:475px) {
+  #numbers tr>*:first-child{grid-column:1/3;font-size:clamp(.78rem,3.55vw,.9rem)}
+  .results tbody tr{padding-inline:3px;row-gap:7px}
+  #numbers td:nth-last-child(2){white-space:nowrap}
+  #numbers .latency{font-size:.71rem}
+  #numbers td small{font-size:.65rem}
+  #efficiency-rows td::before{font-size:.63rem}
 }
