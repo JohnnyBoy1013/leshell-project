@@ -12,10 +12,10 @@
   <meta property="og:url" content="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="canonical" href="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=2">
   <script defer src="records.js"></script>
   <script defer src="data/traces.js"></script>
-  <script defer src="shell.js"></script>
+  <script defer src="shell.js?v=2"></script>
   <script defer src="site.js"></script>
 </head>
 <body>
@@ -56,7 +56,7 @@
       </div>
       <figure class="art">
         <div class="shell" id="hero-shell">
-          <img src="assets/shell.webp" width="1668" height="1350" alt="" fetchpriority="high">
+          <img src="assets/shell.webp?v=2" width="1668" height="1350" alt="" fetchpriority="high">
           <svg viewBox="0 0 556 450" role="img" aria-label="Search illustration with a start on the equator and the goal at the north pole."></svg>
           <button id="shell-open" type="button" hidden aria-haspopup="dialog"></button>
           <div id="shell-readout" hidden>
@@ -64,8 +64,11 @@
             <output aria-live="off"></output>
           </div>
         </div>
-        <figcaption class="shell-strip" role="group" aria-label="Show the search illustration or a recorded trajectory">
-          <button type="button" aria-pressed="true" data-trace="-1">Search</button>
+        <figcaption>
+          <div class="shell-strip" role="group" aria-label="Show the search illustration or a recorded trajectory">
+            <button type="button" aria-pressed="true" data-trace="-1">Search</button>
+          </div>
+          <div class="shell-key"><span id="line-key">Search schematic</span><span id="cloud-key">582,096 validation frames</span></div>
         </figcaption>
       </figure>
     </div>
@@ -169,7 +172,8 @@
     <p class="note" id="example-caption"></p>
     <details class="projection-info">
       <summary>How to read the trajectory</summary>
-      <p>The star marks the goal at the north pole. Each point along the line keeps the angle between the recorded observation and the goal in the task’s 192-dimensional LeWM space. Longitude shows elapsed steps. The seven marked frames match the paper.</p>
+      <p>The star marks the goal. Each blue dot is a validation frame from this task. The line follows the recorded rollout, with the seven frames from the paper marked along it.</p>
+      <p>Each point keeps its angle to the goal in the original 192-dimensional LeWM space. Longitude orders the dots by progress through their episodes and the line by elapsed steps. Only the angles to the goal have geometric meaning.</p>
       <p>The blue equator marks 90° and the teal ring marks 60°. The displayed ℓ₂ distance comes from the original observation and goal embeddings. LeShell chooses its terminal rule using predicted endpoints at the start of each round.</p>
     </details>
   </dialog>

@@ -70,7 +70,7 @@ function mountShell(svg, trace, example) {
   if (trace) {
     line = "M" + points.map(pair=>pair.join(",")).join("L");
     marks = example.paperFrames.slice(1).map(t => points[t]);
-    svg.setAttribute("aria-label", example.title+" recorded trajectory. The angle to the goal changes from "+
+    svg.setAttribute("aria-label", example.title+" validation observations and recorded trajectory. The angle to the goal changes from "+
       trace.degrees[0].toFixed(1)+" to "+trace.degrees.at(-1).toFixed(1)+" degrees.");
   } else {
     // Schematic of one five-depth search. Dashed lines are illustrative
@@ -94,7 +94,7 @@ function mountShell(svg, trace, example) {
     marks = [[197,255],[260,234],[319,183],[320,110]];
     line = "M"+start+" C149 231 166 257 197 255 S233 246 260 234 "+
       "C285 223 311 215 319 183 S310 137 320 110 C333 77 295 72 "+goal;
-    svg.setAttribute("aria-label","Search illustration. LeShell expands candidates from the equator toward the goal at the north pole.");
+    svg.setAttribute("aria-label","Illustrative search over measured goal angles from the four validation sets. LeShell expands candidates from the equator toward the goal at the north pole.");
   }
   path(line,"#ffffffed",mini?11:9);
   path(line,ink,mini?5.5:4.6);
@@ -139,7 +139,23 @@ function createShellView(examples, traces, open, refresh) {
   const readout=document.querySelector("#shell-readout");
   const expand=document.querySelector("#shell-open");
   const status=readout.querySelector("output");
-  document.querySelector("#case-shell img").src=hero.querySelector("img").src;
+  const cover = hero.querySelector("img").src;
+  const lineKey = document.querySelector("#line-key");
+  const cloudKey = document.querySelector("#cloud-key");
+  const clouds = {
+    tworoom: {src:"assets/shells/tworoom.webp", count:73423},
+    pusht: {src:"assets/shells/pusht.webp", count:187073},
+    reacher: {src:"assets/shells/reacher.webp", count:160800},
+    cube: {src:"assets/shells/cube.webp", count:160800}
+  };
+  const total = Object.values(clouds).reduce((n, item)=>n+item.count,0);
+  document.querySelector("#case-shell img").src=cover;
+  for(const cloud of Object.values(clouds)) {
+    const preload = new Image();
+    preload.fetchPriority="low";
+    preload.src=cloud.src;
+    cloud.image=preload;
+  }
   const angle=document.querySelector("#angle-now");
   const distance=document.querySelector("#distance-now");
   const figures = [hero.querySelector("svg"),document.querySelector("#case-shell svg")];
@@ -148,6 +164,11 @@ function createShellView(examples, traces, open, refresh) {
   let onScreen=false;
   function select(i) {
     selected=i;
+    const cloud=i<0 ? null : clouds[examples[i].id];
+    lineKey.textContent=cloud ? "Recorded rollout" : "Search schematic";
+    cloudKey.textContent=(cloud ? cloud.count : total).toLocaleString("en-US")+" validation frames";
+    cloudKey.title=cloud ? "Each dot shows the angle of one validation observation to this goal." :
+      "All four tasks. Each angle is measured against the corresponding rollout goal.";
     for (const button of strip.children)
       button.setAttribute("aria-pressed",String(Number(button.dataset.trace)===i));
     expand.hidden=readout.hidden=i===-1;
@@ -161,6 +182,7 @@ function createShellView(examples, traces, open, refresh) {
     button.setAttribute("aria-pressed","false");
     strip.appendChild(button);
   }
+  select(-1);
   for(const button of strip.children) button.onclick=()=>{
     select(Number(button.dataset.trace));
     refresh();
@@ -178,6 +200,17 @@ function createShellView(examples, traces, open, refresh) {
     const trace=record && traces[record.id];
     if(chart.index!==index){
       chart.index=index;
+      const image=chart.svg.parentElement.querySelector("img");
+      const src=record ? clouds[record.id].image.src : cover;
+      if(image.src!==src) {
+        image.style.opacity="0";
+        image.src=src;
+        image.decode().then(()=>{
+          if(chart.index===index) image.style.opacity="1";
+        }).catch(()=>{
+          if(chart.index===index && image.complete && image.naturalWidth) image.style.opacity="1";
+        });
+      }
       chart.move=mountShell(chart.svg, trace, record);
     }
     if(!trace) return;
