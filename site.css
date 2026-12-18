@@ -133,7 +133,7 @@ code{font:inherit}
 .copy{gap:8px;justify-content:center;color:inherit;border:1px solid #cfdaea;border-radius:8px;padding:8px 13px;background:transparent;font-weight:540;font-size:.88rem;line-height:1.4}
 #citation{padding-block:54px}
 #citation .table-head{margin-top:0}
-#bib{color:#293955}
+#bib{color:#293955;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{gap:24px;border-top:1px solid var(--line);padding:30px 0 42px;color:var(--sub);font-size:.9125rem}
 footer .wordmark{font-size:1.13rem}
 footer span{margin-right:auto}
@@ -333,8 +333,14 @@ dialog .transport {margin:18px auto 0}
 @media(max-width:1100px){.authors{gap:clamp(10px,1.65vw,19px)}.authors a{font-size:clamp(.96rem,1.65vw,1.12rem)}.affiliation{font-size:.88rem;max-width:96%}}
 @media(max-width:770px){.authors{justify-content:center;gap:clamp(9px,3.3vw,18px)}.authors a{font-size:clamp(.84rem,3.9vw,1rem)}.affiliation{max-width:480px;text-wrap:balance;margin-inline:auto}.affiliation + .buttons{margin-top:15px}}
 @media(max-width:380px){.affiliation{font-size:.79rem}.authors{gap:8px}.authors a{font-size:.81rem}}
-@media(max-width:360px) {
-  .hero-copy .buttons {gap:5px}
-  .hero-copy .button {padding-inline:7px;font-size:.765rem;gap:5px}
-  .hero-copy .button svg {width:15px;height:15px}
+@media (min-width:741px) and (max-width:960px), (max-width:475px) {
+  .hero-copy .buttons{gap:6px}
+  .hero-copy .button{padding-inline:8px;gap:5px;font-size:.84rem}
+  .hero-copy .button :is(svg,img){width:16px;height:16px}
+}
+@media(max-width:475px){
+  #bib{padding:15px 12px;font-size:clamp(.75rem,3.2vw,.875rem)}
+}
+@media (max-width:380px){
+  .hero-copy .buttons{display:grid;grid-template-columns:repeat(2,1fr)}
 }
