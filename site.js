@@ -191,6 +191,7 @@ function inspect(index) {
   }));
   dialog.showModal();
   dialog.scrollTop = 0;
+  window.umami?.track?.("leshell-rollout-open", { task: task.title });
   display();
 }
 $("#close").onclick = () => dialog.close();
@@ -306,6 +307,7 @@ for (const button of $$(".copy")) {
       if (ok) window.getSelection().removeAllRanges();
     }
     button.textContent = ok ? "Copied" : "Text selected";
+    if (ok) window.umami?.track?.("leshell-bibtex-copy");
     clearTimeout(reset);
     reset = setTimeout(() => { button.innerHTML = saved; }, 2100);
   });

@@ -21,11 +21,15 @@
   <meta property="og:url" content="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="canonical" href="https://johnnyboy1013.github.io/leshell-project/">
   <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
   <script defer src="records.js?v=3"></script>
   <script defer src="data/traces.js"></script>
   <script defer src="shell.js?v=3"></script>
-  <script defer src="site.js?v=4"></script>
+  <script defer src="site.js?v=5"></script>
+  <script async src="https://cloud.umami.is/script.js"
+          data-website-id="85d90b65-1fe0-40f1-a109-873ff413c08a" data-tag="LeShell"
+          data-domains="johnnyboy1013.github.io" data-do-not-track="true"
+          data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -43,10 +47,10 @@
       <a class="wordmark" href="#top"><img src="assets/mark.svg?v=2" alt="" width="37" height="37">LeShell</a>
       <button id="menu-button" class="icon-button" type="button" aria-label="Navigation" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
       <nav id="nav" aria-label="Main">
-        <a href="#rollouts">Rollouts</a>
+        <a href="#rollouts" data-umami-event="leshell-demo-click" data-umami-event-source="project-nav">Rollouts</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
-        <a href="#citation">Citation</a>
+        <a href="#citation" data-umami-event="leshell-bibtex-click" data-umami-event-source="project-nav">Citation</a>
       </nav>
     </div>
   </header>
@@ -55,7 +59,7 @@
       <div class="hero-copy">
         <h1><span class="sr-only">LeShell: </span>Planning on the<br><em>Gaussian Shell</em> of<br>LeWorldModel</h1>
         <div class="authors">
-          <a href="https://johnnyboy1013.github.io/">Kai Lv<sup>1</sup></a>
+          <a href="https://johnnyboy1013.github.io/" data-umami-event="leshell-homepage-click" data-umami-event-source="project-authors">Kai Lv<sup>1</sup></a>
           <a href="https://hengfan2010.github.io/">Heng Fan<sup>2</sup></a>
           <a href="https://xingpingdong.github.io/">Xingping Dong<sup title="Corresponding author">1,†</sup></a>
         </div>
@@ -65,10 +69,12 @@
           <p class="correspondence"><sup>†</sup> Corresponding author</p>
         </div>
         <div class="buttons">
-          <a class="button primary" href="https://arxiv.org/pdf/2612.27309" target="_blank" rel="noopener noreferrer" aria-label="Read the LeShell paper (PDF)"><svg aria-hidden="true"><use href="#paper"/></svg>Paper</a>
-          <a class="button" href="https://arxiv.org/abs/2612.27309" target="_blank" rel="noopener noreferrer" aria-label="LeShell on arXiv"><img src="assets/arxiv.svg" width="18" height="18" alt="">arXiv</a>
-          <a class="button" href="#rollouts"><svg><use href="#play"/></svg>Demo</a>
-          <a class="button" href="#citation"><svg><use href="#cite"/></svg>BibTeX</a>
+          <a class="button primary" href="https://arxiv.org/pdf/2612.27309" data-umami-event="leshell-paper-click" data-umami-event-source="project-hero" data-umami-event-format="pdf" target="_blank" rel="noopener noreferrer" aria-label="Read the LeShell paper (PDF)"><svg aria-hidden="true"><use href="#paper"/></svg>Paper</a>
+          <a class="button" href="https://arxiv.org/abs/2612.27309" data-umami-event="leshell-paper-click" data-umami-event-source="project-hero" data-umami-event-format="abstract" target="_blank" rel="noopener noreferrer" aria-label="LeShell on arXiv"><img src="assets/arxiv.svg" width="18" height="18" alt="">arXiv</a>
+          <a class="button" href="https://github.com/JohnnyBoy1013/LeShell" data-umami-event="leshell-code-click" data-umami-event-source="project-hero" target="_blank" rel="noopener noreferrer" aria-label="View LeShell code on GitHub"><img src="assets/github-icon.svg" width="18" height="18" alt="">Code</a>
+          <a class="button" href="https://github.com/JohnnyBoy1013/LeShell/releases/download/v0.1.0/LeShell_checkpoints.zip" data-umami-event="leshell-checkpoint-click" data-umami-event-source="project-hero" target="_blank" rel="noopener noreferrer" aria-label="Download LeShell checkpoints for all four tasks (ZIP)"><img src="assets/huggingface-icon.svg" width="18" height="18" alt="">Ckpt</a>
+          <a class="button" href="#rollouts" data-umami-event="leshell-demo-click" data-umami-event-source="project-hero"><svg><use href="#play"/></svg>Demo</a>
+          <a class="button" href="#citation" data-umami-event="leshell-bibtex-click" data-umami-event-source="project-hero"><svg><use href="#cite"/></svg>BibTeX</a>
         </div>
       </div>
       <figure class="art">
@@ -107,7 +113,7 @@
           <input type="range" min="0" max="120" step="1" value="0" aria-label="Rollout progress">
           <output class="counter">0%</output>
         </div>
-        <div class="links"><a href="media/rollouts.mp4" download>Download rollouts (MP4)</a></div>
+        <div class="links"><a href="media/rollouts.mp4" data-umami-event="leshell-rollout-download-click" data-umami-event-source="project-demo" download>Download rollouts (MP4)</a></div>
       </div>
     </section>
     <section class="wrap section" id="method">
@@ -115,7 +121,7 @@
       <h2>Planning when distances saturate</h2>
       <p class="lead">Distant states in LeWorldModel often lie at nearly the same distance from the goal. LeShell learns two things from the same offline trajectories &mdash; which actions to try and how many steps remain. The world model stays frozen.</p>
       <figure class="architecture">
-        <a href="assets/figures/method.pdf" aria-label="Open the full method diagram as a PDF">
+        <a href="assets/figures/method.pdf" data-umami-event="leshell-method-click" data-umami-event-source="project-method" aria-label="Open the full method diagram as a PDF">
           <img src="assets/figures/method.png" loading="lazy" width="2600" height="976" alt="Offline training of the action proposal and remaining-step estimator, followed by grouped beam search with frozen LeWM predictions and progress-based pruning.">
         </a>
       </figure>
@@ -135,9 +141,9 @@
         <p class="lead" id="result-lead">LeShell plans 25 actions at a time with 116 predictor calls. All three offsets use the same weights.</p>
         <div class="table-head"><h3>Closed-loop success <span>(%)</span></h3>
           <div id="offsets" class="segmented" role="group" aria-label="Goal offset">
-            <button type="button" data-offset="25" aria-pressed="true">25 steps</button>
-            <button type="button" data-offset="50" aria-pressed="false">50 steps</button>
-            <button type="button" data-offset="75" aria-pressed="false">75 steps</button>
+            <button type="button" data-offset="25" data-umami-event="leshell-results-offset" data-umami-event-source="project-results" data-umami-event-offset="25" aria-pressed="true">25 steps</button>
+            <button type="button" data-offset="50" data-umami-event="leshell-results-offset" data-umami-event-source="project-results" data-umami-event-offset="50" aria-pressed="false">50 steps</button>
+            <button type="button" data-offset="75" data-umami-event="leshell-results-offset" data-umami-event-source="project-results" data-umami-event-offset="75" aria-pressed="false">75 steps</button>
           </div>
         </div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1. Closed-loop success and decision time">
@@ -160,7 +166,7 @@
             </table>
           </div>
         </details>
-        <div class="links"><a href="data/benchmarks.csv" download>Success CSV</a><a href="data/efficiency.csv" download>Efficiency CSV</a><a href="data/success.json" download>LeShell by seed</a><a href="data/comparison.md" download>Both tables</a></div>
+        <div class="links"><a href="data/benchmarks.csv" data-umami-event="leshell-results-download-click" data-umami-event-source="project-results" data-umami-event-file="benchmarks.csv" download>Success CSV</a><a href="data/efficiency.csv" data-umami-event="leshell-results-download-click" data-umami-event-source="project-results" data-umami-event-file="efficiency.csv" download>Efficiency CSV</a><a href="data/success.json" data-umami-event="leshell-results-download-click" data-umami-event-source="project-results" data-umami-event-file="success.json" download>LeShell by seed</a><a href="data/comparison.md" data-umami-event="leshell-results-download-click" data-umami-event-source="project-results" data-umami-event-file="comparison.md" download>Both tables</a></div>
       </div>
     </section>
     <section class="wrap section" id="citation">
